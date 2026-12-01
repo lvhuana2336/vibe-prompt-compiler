@@ -333,6 +333,7 @@
 - 正确做法：语句形式的循环先赋值，或使用 `$urls | ForEach-Object { ... }`；含管道的命令先做最小解析验证。
 - 关联规则：R-002
 - 复发次数：同类规则再次发生；规则已存在，需 CI / Hook / 权限校验兜底，不新增重复硬规则。
+- 后续复发：2026-12-01 查询 GitHub Actions Job 时再次使用 `foreach (...) { ... } | Format-Table`，触发相同 ParserError；应优先采用 `$rows = foreach (...) { ... }; $rows | Format-Table`。
 
 ### M-20261201-003：HANDOFF 行尾空格触发提交前 diff 检查失败
 
