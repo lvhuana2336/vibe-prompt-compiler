@@ -1,5 +1,16 @@
-const CACHE_NAME = "yangou-v0.3.1";
-const APP_SHELL = ["", "index.html", "manifest.webmanifest", "favicon.svg", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE_NAME = "yangou-v0.3.2";
+const APP_SHELL = [
+  "",
+  "index.html",
+  "manifest.webmanifest",
+  "favicon.svg",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "theme-wallpapers/blueprint.webp",
+  "theme-wallpapers/terminal.webp",
+  "theme-wallpapers/industrial.webp",
+  "theme-wallpapers/titanium.webp",
+];
 
 self.addEventListener("install", (event) => {
   const scope = self.registration.scope;

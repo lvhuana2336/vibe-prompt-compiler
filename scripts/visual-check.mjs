@@ -116,6 +116,71 @@ await page.getByRole("button", { name: "夜晚", exact: true }).click();
 const darkModeApplied = await page.evaluate(
   () => document.documentElement.dataset.colorMode === "dark",
 );
+await page.locator(".help-tip").first().focus();
+await page.waitForFunction(() => {
+  const tooltip = document.querySelector(".help-tip-content");
+  if (!tooltip) return false;
+  const style = getComputedStyle(tooltip);
+  return style.visibility === "visible" && Number.parseFloat(style.opacity) > 0.9;
+});
+const tooltipFocusVisible = true;
+
+const themeIds = ["meadow", "blueprint", "terminal", "industrial", "titanium"];
+const themeChecks = [];
+for (const themeId of themeIds) {
+  await page.locator(`.theme-preset[data-theme-id="${themeId}"]`).click();
+  for (const mode of ["light", "dark"]) {
+    await page.getByRole("button", { name: mode === "light" ? "白天" : "夜晚", exact: true }).click();
+    await page.waitForFunction(
+      ({ expectedTheme, expectedMode }) =>
+        document.documentElement.dataset.theme === expectedTheme &&
+        document.documentElement.dataset.colorMode === expectedMode,
+      { expectedTheme: themeId, expectedMode: mode },
+    );
+    const state = await page.evaluate(async () => {
+      const root = document.documentElement;
+      const rawWallpaper = root.style.getPropertyValue("--theme-wallpaper-image");
+      const match = rawWallpaper.match(/url\(["']?(.+?)["']?\)/);
+      const wallpaperLoaded = match
+        ? await fetch(match[1]).then((response) => response.ok).catch(() => false)
+        : rawWallpaper === "none";
+      return {
+        theme: root.dataset.theme,
+        mode: root.dataset.colorMode,
+        wallpaperLoaded,
+        overflow: root.scrollWidth - window.innerWidth,
+      };
+    });
+    themeChecks.push(state);
+    await page.screenshot({
+      path: path.join(screenshotDir, `theme-${themeId}-${mode}.png`),
+      fullPage: true,
+    });
+    if (mode === "dark") {
+      await page.locator(".settings-drawer .icon-button").click();
+      await page.screenshot({
+        path: path.join(screenshotDir, `theme-${themeId}-home.png`),
+        fullPage: true,
+      });
+      await page.locator(".header-icon-button").last().click();
+      await page.getByRole("tab", { name: "个性化" }).click();
+    }
+  }
+}
+const themeCoverageValid =
+  themeChecks.length === 10 &&
+  themeChecks.every(
+    (item) =>
+      item.wallpaperLoaded &&
+      item.overflow <= 0,
+  );
+if (!themeCoverageValid) {
+  throw new Error(`Theme coverage failed: ${JSON.stringify(themeChecks)}`);
+}
+await page.locator('.theme-preset[data-theme-id="blueprint"]').click();
+if (await page.evaluate(() => document.documentElement.dataset.colorMode !== "dark")) {
+  await page.getByRole("button", { name: "夜晚", exact: true }).click();
+}
 await page.locator(".range-setting input").fill("60");
 await page.waitForFunction(
   () => document.documentElement.style.getPropertyValue("--field-opacity") === "0.6",
@@ -161,6 +226,29 @@ const appearancePersistedAfterReload = await page.evaluate(
     document.documentElement.dataset.colorMode === "dark" &&
     document.documentElement.style.getPropertyValue("--field-opacity") === "0.6",
 );
+await page.locator(".header-icon-button").last().click();
+await page.getByRole("tab", { name: "个性化" }).click();
+const mobileThemeChecks = [];
+for (const themeId of themeIds) {
+  await page.locator(`.theme-preset[data-theme-id="${themeId}"]`).click();
+  await page.waitForFunction(
+    (expectedTheme) => document.documentElement.dataset.theme === expectedTheme,
+    themeId,
+  );
+  mobileThemeChecks.push(
+    await page.evaluate(() => ({
+      theme: document.documentElement.dataset.theme,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+    })),
+  );
+}
+const mobileThemeCoverageValid =
+  mobileThemeChecks.length === 5 &&
+  mobileThemeChecks.every((item) => item.overflow <= 0);
+if (!mobileThemeCoverageValid) {
+  throw new Error(`Mobile theme coverage failed: ${JSON.stringify(mobileThemeChecks)}`);
+}
+await page.locator(".settings-drawer .icon-button").click();
 await page.locator("textarea").fill(
   "我的 React 页面在手机上导航挤压，帮我修复并优化。",
 );
@@ -292,8 +380,13 @@ console.log(
       standardHeadingSize,
       largeHeadingSize,
       darkModeApplied,
+      tooltipFocusVisible,
+      themeCoverageValid,
+      themeChecks,
       fieldOpacityApplied,
       appearancePersistedAfterReload,
+      mobileThemeCoverageValid,
+      mobileThemeChecks,
       wallpaperApplied,
       dataSettingsVisible,
       historyLimitOptions,

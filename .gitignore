@@ -6,6 +6,7 @@ dist
 artifacts
 release
 .codex-temp
+.pnpm-store
 .electron-builder-cache
 android/.gradle
 android/local.properties

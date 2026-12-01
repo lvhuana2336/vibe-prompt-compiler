@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronDown,
   CircleAlert,
+  CircleHelp,
   Clock3,
   Copy,
   Database,
@@ -104,6 +105,12 @@ const DEFAULT_APPEARANCE = {
   wallpaperDim: 40,
 };
 
+const LEGACY_THEME_MAP = {
+  ocean: "blueprint",
+  clay: "industrial",
+  graphite: "titanium",
+};
+
 const DEFAULT_HISTORY_SETTINGS = {
   enabled: true,
   limit: 100,
@@ -117,11 +124,58 @@ const FONT_SCALE_OPTIONS = [
 ];
 
 const THEME_OPTIONS = [
-  { id: "meadow", label: "原野绿", colors: ["#d8ff63", "#a8d52c", "#f2764d"] },
-  { id: "ocean", label: "海盐蓝", colors: ["#9ce8ff", "#4ebbd9", "#ff9b72"] },
-  { id: "clay", label: "陶土橙", colors: ["#ffd38a", "#d99938", "#e86f4d"] },
-  { id: "graphite", label: "石墨灰", colors: ["#d7e1ff", "#91a9e9", "#f0a56f"] },
+  {
+    id: "meadow",
+    label: "原野绿",
+    description: "保留原有明亮配色与灵感感。",
+    colors: ["#d8ff63", "#a8d52c", "#f2764d"],
+  },
+  {
+    id: "blueprint",
+    label: "架构蓝图",
+    description: "深海蓝图与青蓝网格，适合系统设计与工程分析。",
+    colors: ["#102b42", "#158ab0", "#72e7ff"],
+    wallpaper: "theme-wallpapers/blueprint.webp",
+  },
+  {
+    id: "terminal",
+    label: "终端墨绿",
+    description: "炭黑终端与荧光绿状态色，适合代码和调试任务。",
+    colors: ["#0a1710", "#3b8d5b", "#b7ff83"],
+    wallpaper: "theme-wallpapers/terminal.webp",
+  },
+  {
+    id: "industrial",
+    label: "工业赤铜",
+    description: "石墨金属与哑光赤铜，适合硬件、制造和运营工作。",
+    colors: ["#211813", "#c57442", "#ffc18f"],
+    wallpaper: "theme-wallpapers/industrial.webp",
+  },
+  {
+    id: "titanium",
+    label: "钛银冷蓝",
+    description: "冷钛银与钴蓝测量线，适合设计系统和高密度工具界面。",
+    colors: ["#eef4fa", "#5c9bd8", "#173c6d"],
+    wallpaper: "theme-wallpapers/titanium.webp",
+  },
 ];
+
+function publicAssetUrl(relativePath) {
+  const base = import.meta.env.BASE_URL || "/";
+  return `${base.endsWith("/") ? base : `${base}/`}${relativePath.replace(/^\/+/, "")}`;
+}
+
+function HelpTip({ children }) {
+  const tooltipId = useId();
+  return (
+    <span className="help-tip" tabIndex={0} aria-describedby={tooltipId}>
+      <CircleHelp size={14} aria-hidden="true" />
+      <span className="help-tip-content" id={tooltipId} role="tooltip">
+        {children}
+      </span>
+    </span>
+  );
+}
 
 const TASK_NAMES = {
   new: "从零构建",
@@ -158,9 +212,13 @@ function readStorage(key, fallback) {
 
 function normalizeAppearance(value = {}) {
   const wallpaperDim = Number(value.wallpaperDim);
+  const requestedTheme = LEGACY_THEME_MAP[value.theme] || value.theme;
   return {
     ...DEFAULT_APPEARANCE,
     ...value,
+    theme: THEME_OPTIONS.some((theme) => theme.id === requestedTheme)
+      ? requestedTheme
+      : DEFAULT_APPEARANCE.theme,
     fieldOpacity: Math.max(35, Math.min(100, Number(value.fieldOpacity) || 88)),
     wallpaperDim: Math.max(
       0,
@@ -1024,8 +1082,10 @@ function AppearanceSettingsPanel({
     <div className="appearance-settings">
       <section className="settings-section">
         <div className="settings-label">
-          <span>显示模式</span>
-          <small>跟随系统时会自动切换</small>
+          <span className="settings-label-copy">
+            显示模式
+            <HelpTip>跟随系统时，会根据设备的明暗模式自动切换。</HelpTip>
+          </span>
         </div>
         <div className="appearance-segmented appearance-mode-options">
           {[
@@ -1051,8 +1111,10 @@ function AppearanceSettingsPanel({
 
       <section className="settings-section">
         <div className="settings-label">
-          <span>预设主题</span>
-          <small>只改变强调色与整体气质</small>
+          <span className="settings-label-copy">
+            预设主题
+            <HelpTip>主题会同步调整配色、背景纹理与文字对比度。</HelpTip>
+          </span>
         </div>
         <div className="theme-preset-grid">
           {THEME_OPTIONS.map((theme) => (
@@ -1061,6 +1123,15 @@ function AppearanceSettingsPanel({
               className={`theme-preset ${appearance.theme === theme.id ? "is-selected" : ""}`}
               key={theme.id}
               onClick={() => onChange("theme", theme.id)}
+              aria-pressed={appearance.theme === theme.id}
+              aria-label={`${theme.label}：${theme.description}`}
+              title={theme.description}
+              data-theme-id={theme.id}
+              style={
+                theme.wallpaper
+                  ? { "--theme-preview": `url("${publicAssetUrl(theme.wallpaper)}")` }
+                  : undefined
+              }
             >
               <span className="theme-swatches">
                 {theme.colors.map((color) => (
@@ -1076,8 +1147,10 @@ function AppearanceSettingsPanel({
 
       <section className="settings-section">
         <div className="settings-label">
-          <span>字体大小</span>
-          <small>仅缩放文字，不放大卡片间距</small>
+          <span className="settings-label-copy">
+            字体大小
+            <HelpTip>只缩放文字，不改变卡片与表单控件的间距。</HelpTip>
+          </span>
         </div>
         <div className="appearance-segmented">
           {FONT_SCALE_OPTIONS.map((option) => (
@@ -1096,8 +1169,10 @@ function AppearanceSettingsPanel({
       <section className="settings-section">
         <label className="range-setting">
           <span>
-            <strong>文本框不透明度</strong>
-            <small>只影响输入框背景，文字保持清晰</small>
+            <strong className="settings-label-copy">
+              文本框不透明度
+              <HelpTip>只影响输入框背景的透明度，文字始终保持清晰。</HelpTip>
+            </strong>
           </span>
           <b>{appearance.fieldOpacity}%</b>
           <input
@@ -1117,8 +1192,10 @@ function AppearanceSettingsPanel({
             {!wallpaperUrl && <ImagePlus size={22} />}
           </span>
           <div>
-            <strong>自定义壁纸</strong>
-            <p>支持 PNG、JPG、WebP，文件上限 12 MB。</p>
+            <strong className="settings-label-copy">
+              自定义壁纸
+              <HelpTip>支持 PNG、JPG 和 WebP，文件上限 12 MB；启用后会覆盖主题壁纸。</HelpTip>
+            </strong>
           </div>
           <label className="compact-toggle">
             <input
@@ -2056,9 +2133,14 @@ export default function App() {
     root.dataset.theme = appearance.theme;
     root.style.setProperty("--text-scale", String(fontScale));
     root.style.setProperty("--field-opacity", String(appearance.fieldOpacity / 100));
+    const customWallpaperActive = wallpaperUrl && appearance.wallpaperEnabled;
+    const selectedTheme = THEME_OPTIONS.find((theme) => theme.id === appearance.theme);
+    root.style.setProperty("--wallpaper-image", customWallpaperActive ? `url("${wallpaperUrl}")` : "none");
     root.style.setProperty(
-      "--wallpaper-image",
-      wallpaperUrl && appearance.wallpaperEnabled ? `url("${wallpaperUrl}")` : "none",
+      "--theme-wallpaper-image",
+      !customWallpaperActive && selectedTheme?.wallpaper
+        ? `url("${publicAssetUrl(selectedTheme.wallpaper)}")`
+        : "none",
     );
     root.style.setProperty(
       "--wallpaper-fit",
