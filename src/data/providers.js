@@ -7,6 +7,7 @@ export const PROVIDER_PRESETS = [
     description: "无需密钥，规则与模板在浏览器内完成",
     model: "",
     baseUrl: "",
+    icon: "favicon.svg",
     accent: "lime",
   },
   {
@@ -17,6 +18,7 @@ export const PROVIDER_PRESETS = [
     description: "通过 Responses API 获得更深入的需求理解",
     model: "gpt-4.1-mini",
     baseUrl: "https://api.openai.com/v1",
+    icon: "provider-icons/openai.svg",
     accent: "mint",
   },
   {
@@ -27,6 +29,7 @@ export const PROVIDER_PRESETS = [
     description: "中转站兼容模式，自动校验 Base URL 与模型",
     model: "",
     baseUrl: "https://newapi.dragon3api.com/v1",
+    icon: "provider-icons/newapi.svg",
     accent: "lime",
   },
   {
@@ -37,6 +40,7 @@ export const PROVIDER_PRESETS = [
     description: "Claude Messages API",
     model: "claude-sonnet-4-5",
     baseUrl: "https://api.anthropic.com/v1",
+    icon: "provider-icons/anthropic.svg",
     accent: "peach",
   },
   {
@@ -47,6 +51,7 @@ export const PROVIDER_PRESETS = [
     description: "Gemini Generate Content API",
     model: "gemini-2.5-flash",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+    icon: "provider-icons/gemini.svg",
     accent: "blue",
   },
   {
@@ -57,6 +62,7 @@ export const PROVIDER_PRESETS = [
     description: "OpenAI-compatible Chat Completions",
     model: "deepseek-chat",
     baseUrl: "https://api.deepseek.com/v1",
+    icon: "provider-icons/deepseek.svg",
     accent: "blue",
   },
   {
@@ -67,6 +73,7 @@ export const PROVIDER_PRESETS = [
     description: "Moonshot 开放平台兼容接口",
     model: "moonshot-v1-8k",
     baseUrl: "https://api.moonshot.cn/v1",
+    icon: "provider-icons/kimi.svg",
     accent: "peach",
   },
   {
@@ -77,6 +84,7 @@ export const PROVIDER_PRESETS = [
     description: "阿里云百炼兼容模式",
     model: "qwen-plus",
     baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    icon: "provider-icons/qwen.svg",
     accent: "violet",
   },
   {
@@ -87,6 +95,7 @@ export const PROVIDER_PRESETS = [
     description: "智谱开放平台兼容接口",
     model: "glm-4-flash",
     baseUrl: "https://open.bigmodel.cn/api/paas/v4",
+    icon: "provider-icons/zhipu.svg",
     accent: "blue",
   },
   {
@@ -97,6 +106,7 @@ export const PROVIDER_PRESETS = [
     description: "聚合大量开源模型",
     model: "Qwen/Qwen3-8B",
     baseUrl: "https://api.siliconflow.cn/v1",
+    icon: "provider-icons/siliconcloud.svg",
     accent: "mint",
   },
   {
@@ -107,6 +117,7 @@ export const PROVIDER_PRESETS = [
     description: "连接本机 Ollama 的兼容接口",
     model: "qwen3:8b",
     baseUrl: "http://127.0.0.1:11434/v1",
+    icon: "provider-icons/ollama.svg",
     accent: "lime",
     apiKey: "ollama",
     localOnly: true,
@@ -119,6 +130,7 @@ export const PROVIDER_PRESETS = [
     description: "连接本机 LM Studio 服务",
     model: "local-model",
     baseUrl: "http://127.0.0.1:1234/v1",
+    icon: "provider-icons/lmstudio.svg",
     accent: "lime",
     apiKey: "lm-studio",
     localOnly: true,
@@ -131,6 +143,7 @@ export const PROVIDER_PRESETS = [
     description: "任何 OpenAI-compatible 服务",
     model: "",
     baseUrl: "",
+    icon: "",
     accent: "neutral",
   },
 ];

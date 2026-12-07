@@ -105,7 +105,7 @@ async function createWindow() {
         "document.querySelector('h1')?.textContent.replace(/\\s+/g, ' ').trim()",
       );
       const desktopBridge = await mainWindow.webContents.executeJavaScript(
-        "window.yangouDesktop ? window.yangouDesktop.getAppInfo().then(async info => { const storage = await window.yangouDesktop.loadUserData(); await window.yangouDesktop.saveHistory([{ id: 'smoke', idea: 'test', result: { title: 'test' }, createdAt: new Date().toISOString() }], 100); const roundTrip = await window.yangouDesktop.loadUserData(); return { available: true, info, storage, historyRoundTrip: roundTrip.history?.length === 1, update: await window.yangouDesktop.checkForUpdates(false) }; }) : { available: false }",
+        "window.yangouDesktop ? window.yangouDesktop.getAppInfo().then(async info => { const storage = await window.yangouDesktop.loadUserData(); await window.yangouDesktop.saveHistory([{ id: 'smoke', idea: 'test', result: { title: 'test' }, createdAt: new Date().toISOString() }], 100); const roundTrip = await window.yangouDesktop.loadUserData(); const alwaysOnTopInitial = await window.yangouDesktop.getAlwaysOnTop(); const alwaysOnTopEnabled = await window.yangouDesktop.setAlwaysOnTop(true); const alwaysOnTopDisabled = await window.yangouDesktop.setAlwaysOnTop(false); return { available: true, info, storage, historyRoundTrip: roundTrip.history?.length === 1, alwaysOnTop: { initial: alwaysOnTopInitial, enabled: alwaysOnTopEnabled, disabled: alwaysOnTopDisabled }, update: await window.yangouDesktop.checkForUpdates(false) }; }) : { available: false }",
       );
       console.log(
         JSON.stringify({
@@ -143,6 +143,16 @@ app.whenReady().then(async () => {
   ipcMain.handle("wallpaper:load", () => dataStore.loadWallpaper());
   ipcMain.handle("wallpaper:select", () => dataStore.selectWallpaper(mainWindow));
   ipcMain.handle("wallpaper:clear", () => dataStore.clearWallpaper());
+  ipcMain.handle("window:get-always-on-top", (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    return Boolean(window?.isAlwaysOnTop());
+  });
+  ipcMain.handle("window:set-always-on-top", (event, enabled) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    if (!window) return false;
+    window.setAlwaysOnTop(enabled === true);
+    return window.isAlwaysOnTop();
+  });
   ipcMain.handle("update:check", (_event, options) =>
     updateManager.check({ manual: Boolean(options?.manual) }),
   );

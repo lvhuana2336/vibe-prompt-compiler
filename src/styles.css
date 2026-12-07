@@ -24,8 +24,14 @@
   --dark-soft: #272a23;
   --dark-line: #3c4035;
   --action-bg: #1b1d18;
-  --shadow: 0 18px 50px rgba(49, 47, 38, 0.08);
-  --radius: 18px;
+  --shadow: 0 10px 30px rgba(49, 47, 38, 0.07);
+  --radius-control: 5px;
+  --radius-card: 8px;
+  --radius-panel: 10px;
+  --radius-chip: 3px;
+  --radius-round: 50%;
+  --radius-pill: 999px;
+  --radius: var(--radius-panel);
   --text-scale: 1;
   --field-opacity: 0.88;
   --wallpaper-image: none;
@@ -232,7 +238,7 @@ html:is(
   .history-drawer,
   .wallpaper-settings-card
 ) {
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
 }
 
 * {
@@ -402,14 +408,14 @@ select:focus-visible {
   height: 27px;
   padding: 4px;
   overflow: hidden;
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   background: var(--action-bg);
 }
 
 .brand-mark span {
   display: block;
   width: 4px;
-  border-radius: 9px;
+  border-radius: 2px;
   background: var(--lime);
   transform: rotate(-17deg);
 }
@@ -465,7 +471,7 @@ select:focus-visible {
   min-height: 36px;
   padding: 0 12px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: transparent;
   font-size: calc(12px * var(--text-scale));
   transition:
@@ -485,7 +491,7 @@ select:focus-visible {
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  border-radius: 20px;
+  border-radius: var(--radius-pill);
   color: var(--ink);
   background: var(--lime);
   font-size: calc(9px * var(--text-scale));
@@ -495,6 +501,12 @@ select:focus-visible {
 .header-icon-button:hover {
   border-color: var(--line-dark);
   background: rgba(255, 255, 255, 0.7);
+}
+
+.always-on-top-button.is-active {
+  color: var(--ink);
+  border-color: var(--lime-deep);
+  background: color-mix(in srgb, var(--lime) 24%, var(--surface-strong));
 }
 
 .new-button {
@@ -646,32 +658,39 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.intent-editor {
+  position: relative;
+  margin-top: 18px;
+}
+
 .function-trigger {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  width: 100%;
-  gap: 10px;
-  margin-bottom: 10px;
-  padding: 9px 11px;
+  width: min(400px, calc(100% - 16px));
+  gap: 8px;
+  margin: 0 0 -1px;
+  padding: 7px 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-bottom-color: transparent;
+  border-radius: var(--radius-control) var(--radius-control) 0 0;
   color: var(--ink-soft);
-  background: color-mix(in srgb, var(--surface-strong) 86%, transparent);
+  background: var(--surface-strong);
   text-align: left;
 }
 
 .function-trigger:hover {
   border-color: var(--line-dark);
+  border-bottom-color: transparent;
   background: var(--surface-strong);
 }
 
 .function-trigger-icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
   color: var(--lime);
   background: var(--action-bg);
 }
@@ -704,42 +723,11 @@ select:focus-visible {
   white-space: nowrap;
 }
 
-.task-tabs {
-  display: inline-flex;
-  gap: 2px;
-  margin: 21px 0 12px;
-  padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: #efede6;
-}
-
-.task-tabs button {
-  padding: 7px 11px;
-  border: 0;
-  border-radius: 7px;
-  color: var(--muted);
-  background: transparent;
-  font-size: calc(10px * var(--text-scale));
-  transition: 140ms ease;
-}
-
-.task-tabs button:hover {
-  color: var(--ink);
-}
-
-.task-tabs button.is-active {
-  color: var(--ink);
-  background: #fff;
-  box-shadow: 0 2px 7px rgba(42, 42, 35, 0.08);
-  font-weight: 700;
-}
-
 .idea-field {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--line-dark);
-  border-radius: 13px;
+  border-radius: 0 var(--radius-card) var(--radius-card) var(--radius-card);
   background:
     linear-gradient(90deg, rgba(216, 255, 99, 0.05), transparent 32%),
     rgba(255, 254, 250, var(--field-opacity));
@@ -787,14 +775,14 @@ select:focus-visible {
 .idea-prompt-decoration span:first-child {
   padding: 3px 7px;
   border: 1px dashed #d6d4ca;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
 }
 
 .idea-prompt-decoration span:last-child {
   padding: 3px 7px;
   color: #767d58;
   border: 1px dashed #b9c88f;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
 }
 
 .example-row {
@@ -810,7 +798,7 @@ select:focus-visible {
 .example-row button {
   padding: 5px 9px;
   border: 1px solid #dedbd0;
-  border-radius: 20px;
+  border-radius: var(--radius-control);
   color: var(--ink-soft);
   background: transparent;
   font-size: calc(10px * var(--text-scale));
@@ -838,7 +826,7 @@ select:focus-visible {
   gap: 7px;
   padding: 0 11px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: var(--ink-soft);
   background: #f8f6f0;
   font-size: calc(11px * var(--text-scale));
@@ -888,7 +876,7 @@ select:focus-visible {
   margin-left: auto;
   padding: 0 19px;
   border: 1px solid var(--ink);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   color: #fff;
   background: var(--action-bg);
   font-size: calc(12px * var(--text-scale));
@@ -1020,7 +1008,7 @@ select:focus-visible {
   margin: auto 0 0;
   padding: 16px;
   border: 1px solid #dddace;
-  border-radius: 11px;
+  border-radius: var(--radius-card);
   background: rgba(255, 255, 255, 0.42);
 }
 
@@ -1146,7 +1134,7 @@ select:focus-visible {
 .dimension-track {
   height: 3px;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   background: #e5e3da;
 }
 
@@ -1225,26 +1213,6 @@ select:focus-visible {
   font-size: calc(8px * var(--text-scale));
 }
 
-.site-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  width: min(1390px, calc(100% - 64px));
-  margin: auto auto 0;
-  padding: 28px 0 24px;
-  color: #999b90;
-  font-size: calc(8px * var(--text-scale));
-  letter-spacing: 0.06em;
-}
-
-.site-footer span:nth-child(2) {
-  color: #85887e;
-  font-family: "Songti SC", "STSong", serif;
-  font-size: calc(10px * var(--text-scale));
-  letter-spacing: 0;
-}
-
 /* Result workspace */
 .result-main {
   width: min(1480px, calc(100% - 48px));
@@ -1302,7 +1270,7 @@ select:focus-visible {
   flex: 0 0 auto;
   padding: 3px 7px;
   border: 1px solid #d2d2c3;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   color: var(--muted);
   font-size: calc(8px * var(--text-scale));
 }
@@ -1321,7 +1289,7 @@ select:focus-visible {
   min-height: 38px;
   gap: 7px;
   padding: 0 14px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   font-size: calc(10px * var(--text-scale));
   font-weight: 700;
 }
@@ -1383,7 +1351,7 @@ select:focus-visible {
   gap: 6px;
   padding: 7px 10px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-chip);
   color: #969b8b;
   background: transparent;
   font-size: calc(9px * var(--text-scale));
@@ -1414,7 +1382,7 @@ select:focus-visible {
   gap: 6px;
   padding: 6px 9px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-chip);
   color: #858b7c;
   background: transparent;
   font-size: calc(8px * var(--text-scale));
@@ -1452,7 +1420,7 @@ select:focus-visible {
   margin: 12px 15px 0;
   padding: 10px 12px;
   border: 1px solid #49513b;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: #c8cfb9;
   background: #272b22;
   font-size: calc(9px * var(--text-scale));
@@ -1484,7 +1452,7 @@ select:focus-visible {
 .drawer-scroll::-webkit-scrollbar-thumb,
 .history-list::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: #4b4f44;
   background-clip: padding-box;
 }
@@ -1556,7 +1524,7 @@ select:focus-visible {
 
 .result-score-card,
 .result-side-card {
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: rgba(251, 250, 246, 0.88);
   box-shadow: 0 10px 30px rgba(49, 47, 38, 0.055);
 }
@@ -1571,7 +1539,7 @@ select:focus-visible {
   gap: 5px;
   padding: 4px 7px;
   border: 1px solid #d4d5c8;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   color: #6f7464;
   font-size: calc(8px * var(--text-scale));
 }
@@ -1674,11 +1642,16 @@ select:focus-visible {
 }
 
 .question-card {
-  margin-bottom: 10px;
-  padding: 11px;
-  border: 1px solid #dedbd0;
-  border-radius: 9px;
-  background: #f8f6f0;
+  margin-bottom: 0;
+  padding: 13px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.question-card:first-of-type {
+  border-top: 0;
 }
 
 .question-card label {
@@ -1713,7 +1686,7 @@ select:focus-visible {
 .question-options button {
   padding: 4px 6px;
   border: 1px solid #dad7cb;
-  border-radius: 4px;
+  border-radius: var(--radius-chip);
   color: #74776c;
   background: #fff;
   font-size: calc(7px * var(--text-scale));
@@ -1731,7 +1704,7 @@ select:focus-visible {
   height: 30px;
   padding: 0 8px;
   border: 1px solid #d9d6cb;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   outline: 0;
   color: var(--ink);
   background: #fff;
@@ -1750,7 +1723,7 @@ select:focus-visible {
   min-height: 34px;
   gap: 7px;
   border: 1px solid var(--ink);
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   color: var(--lime);
   background: var(--action-bg);
   font-size: calc(9px * var(--text-scale));
@@ -1782,8 +1755,8 @@ select:focus-visible {
 
 .risk-list {
   display: grid;
-  gap: 1px;
-  padding: 0 10px 10px;
+  gap: 0;
+  padding: 0;
 }
 
 .risk-subsection {
@@ -1810,9 +1783,15 @@ select:focus-visible {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 9px;
-  border-radius: 7px;
-  background: #f5f3ed;
+  padding: 9px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.risk-item:first-child {
+  border-top: 0;
 }
 
 .risk-item svg {
@@ -1932,7 +1911,7 @@ select:focus-visible {
   min-height: 36px;
   gap: 6px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   background: transparent;
   font-size: calc(9px * var(--text-scale));
@@ -1956,7 +1935,7 @@ select:focus-visible {
   width: 34px;
   height: 34px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: #fff;
 }
 
@@ -1992,7 +1971,7 @@ select:focus-visible {
   min-height: 82px;
   padding: 13px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   color: var(--ink-soft);
   background: var(--surface-strong);
   text-align: left;
@@ -2033,7 +2012,7 @@ select:focus-visible {
   min-height: 31px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   background: var(--surface-strong);
   font-size: calc(8px * var(--text-scale));
@@ -2057,7 +2036,7 @@ select:focus-visible {
   min-height: 56px;
   padding: 9px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: var(--ink-soft);
   background: var(--surface-strong);
   text-align: left;
@@ -2086,7 +2065,7 @@ select:focus-visible {
   margin-top: 8px;
   padding: 12px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   background: color-mix(in srgb, var(--lime) 8%, var(--surface));
 }
@@ -2125,7 +2104,7 @@ select:focus-visible {
   gap: 6px;
   padding: 0 8px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   background: var(--surface-strong);
   font-size: calc(8px * var(--text-scale));
@@ -2160,7 +2139,7 @@ select:focus-visible {
   padding: 11px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-card);
   color: var(--ink-soft);
   background: var(--surface-strong);
   text-align: left;
@@ -2198,7 +2177,7 @@ select:focus-visible {
   grid-column: 1 / -1;
   height: 26px;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line-dark) 65%, transparent);
 }
 
@@ -2226,7 +2205,7 @@ select:focus-visible {
   gap: 8px;
   padding: 13px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   background: var(--surface-strong);
 }
 
@@ -2261,7 +2240,7 @@ select:focus-visible {
   margin-top: 8px;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-card);
   background:
     radial-gradient(circle at 100% 0, color-mix(in srgb, var(--lime) 20%, transparent), transparent 10rem),
     var(--surface-strong);
@@ -2281,7 +2260,7 @@ select:focus-visible {
   height: 48px;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   background-color: var(--surface);
   background-position: center;
@@ -2332,7 +2311,7 @@ select:focus-visible {
   gap: 6px;
   padding: 0 11px;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   color: var(--ink-soft);
   background: var(--surface-strong);
   font-size: calc(8px * var(--text-scale));
@@ -2370,7 +2349,7 @@ select:focus-visible {
   min-height: 30px;
   padding: 0 8px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   color: var(--ink);
   background: rgba(255, 255, 255, var(--field-opacity));
   font-size: calc(8px * var(--text-scale));
@@ -2383,7 +2362,7 @@ select:focus-visible {
   margin-bottom: 20px;
   padding: 15px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-card);
   background:
     radial-gradient(circle at 100% 0, color-mix(in srgb, var(--lime) 20%, transparent), transparent 11rem),
     var(--surface-strong);
@@ -2395,7 +2374,7 @@ select:focus-visible {
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   color: var(--lime);
   background: var(--action-bg);
 }
@@ -2425,7 +2404,7 @@ select:focus-visible {
   align-items: flex-start;
   padding: 13px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: var(--surface-strong);
 }
 
@@ -2442,7 +2421,7 @@ select:focus-visible {
   gap: 14px;
   padding: 13px;
   border: 1px solid #e3b9b1;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, #fff1ed 80%, var(--surface-strong));
 }
 
@@ -2465,7 +2444,7 @@ select:focus-visible {
   min-height: 32px;
   padding: 0 10px;
   border: 1px solid #e0afa5;
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   color: var(--red);
   background: var(--surface-strong);
   font-size: calc(8px * var(--text-scale));
@@ -2489,7 +2468,7 @@ select:focus-visible {
   margin-bottom: 24px;
   padding: 12px;
   border: 1px solid #cbd7ad;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: #586047;
   background: #f3f8e5;
 }
@@ -2564,7 +2543,7 @@ select:focus-visible {
   max-width: min(240px, calc(100vw - 48px));
   padding: 8px 10px;
   border: 1px solid var(--line-dark);
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   color: var(--ink-soft);
   background: var(--surface-strong);
   box-shadow: 0 10px 28px rgba(20, 24, 18, 0.16);
@@ -2592,34 +2571,59 @@ select:focus-visible {
 }
 
 .provider-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
+  gap: 1px;
+  padding: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: transparent;
+}
+
+.provider-grid-lines {
+  position: absolute;
+  inset: 1px;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--provider-grid-x, 50%) var(--provider-grid-y, 50%),
+    var(--line) 0,
+    var(--line) 82px,
+    transparent 176px
+  );
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.provider-grid:hover .provider-grid-lines,
+.provider-grid:focus-within .provider-grid-lines {
+  opacity: 1;
 }
 
 .provider-card {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   min-height: 92px;
   padding: 11px;
-  border: 1px solid #dbd8cd;
-  border-radius: 10px;
+  border: 0;
+  border-radius: 0;
   text-align: left;
-  background: #fdfcf8;
+  background: var(--surface-strong);
   transition:
-    border-color 140ms ease,
-    transform 140ms ease,
+    background-color 140ms ease,
     box-shadow 140ms ease;
 }
 
 .provider-card:hover {
-  transform: translateY(-1px);
-  border-color: #bab9ac;
+  background: var(--surface);
 }
 
 .provider-card.is-selected {
-  border-color: #9aab6a;
-  box-shadow: 0 0 0 3px rgba(216, 255, 99, 0.2);
-  background: #fbfff2;
+  background: color-mix(in srgb, var(--lime) 16%, var(--surface-strong));
+  box-shadow: inset 0 0 0 2px var(--lime-deep);
 }
 
 .provider-card-top {
@@ -2636,41 +2640,47 @@ select:focus-visible {
 .provider-logo {
   display: grid;
   place-items: center;
-  width: 27px;
-  height: 27px;
-  border-radius: 7px;
-  color: #fff;
-  background: var(--action-bg);
-  font-size: calc(8px * var(--text-scale));
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  background: var(--surface-strong);
+}
+
+.provider-logo img {
+  display: block;
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
 }
 
 .provider-accent-peach .provider-logo {
-  color: #3d2820;
-  background: #f7b296;
+  border-color: color-mix(in srgb, #e59c7e 58%, var(--line));
 }
 
 .provider-accent-blue .provider-logo {
-  background: #5f78c8;
+  border-color: color-mix(in srgb, #6f8bd9 58%, var(--line));
 }
 
 .provider-accent-mint .provider-logo {
-  color: #1f392f;
-  background: #a5dbc0;
+  border-color: color-mix(in srgb, #77b999 58%, var(--line));
 }
 
 .provider-accent-violet .provider-logo {
-  background: #8369ba;
+  border-color: color-mix(in srgb, #8a71c1 58%, var(--line));
 }
 
 .provider-accent-lime .provider-logo {
-  color: #36421d;
-  background: var(--lime);
+  border-color: color-mix(in srgb, var(--lime-deep) 58%, var(--line));
 }
 
 .provider-accent-neutral .provider-logo {
-  background: #6c6e65;
+  border-color: color-mix(in srgb, #73786e 58%, var(--line));
+}
+
+html[data-color-mode="dark"] .provider-logo:not(.provider-logo-local) img {
+  filter: invert(1);
 }
 
 .provider-card strong {
@@ -2699,7 +2709,7 @@ select:focus-visible {
   margin-top: 20px;
   padding: 16px;
   border: 1px solid #ccd8ac;
-  border-radius: 11px;
+  border-radius: var(--radius-card);
   background: #f2f8e4;
 }
 
@@ -2709,7 +2719,7 @@ select:focus-visible {
   flex: 0 0 auto;
   width: 39px;
   height: 39px;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   color: var(--lime);
   background: var(--action-bg);
 }
@@ -2743,7 +2753,7 @@ select:focus-visible {
   width: 100%;
   height: 40px;
   border: 1px solid #d7d4c9;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: var(--ink);
   background: rgba(255, 255, 255, var(--field-opacity));
   font-size: calc(10px * var(--text-scale));
@@ -2813,7 +2823,7 @@ select:focus-visible {
   align-items: flex-start;
   gap: 9px;
   padding: 11px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: #efede6;
 }
 
@@ -2843,7 +2853,7 @@ select:focus-visible {
   margin-bottom: 12px;
   padding: 10px 11px;
   border: 1px solid #dedbd0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: var(--muted);
   font-size: calc(8px * var(--text-scale));
 }
@@ -2873,7 +2883,7 @@ select:focus-visible {
   margin: -4px 0 12px;
   padding: 9px 10px;
   border: 1px solid #d8dfc4;
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   color: #687054;
   background: #f4f7eb;
   font-size: calc(8px * var(--text-scale));
@@ -2893,7 +2903,7 @@ select:focus-visible {
   height: 38px;
   gap: 7px;
   border: 1px solid var(--ink);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: var(--lime);
   background: var(--action-bg);
   font-size: calc(9px * var(--text-scale));
@@ -2906,7 +2916,7 @@ select:focus-visible {
   gap: 7px;
   margin-top: 9px;
   padding: 9px;
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   font-size: calc(8px * var(--text-scale));
   line-height: 1.5;
 }
@@ -2936,7 +2946,7 @@ select:focus-visible {
   margin-top: 12px;
   padding: 11px;
   border: 1px solid #ddd9ce;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: #faf8f2;
 }
 
@@ -2959,7 +2969,7 @@ select:focus-visible {
 .available-models button {
   padding: 4px 7px;
   border: 1px solid #d7d3c7;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   color: #666b5f;
   background: #fff;
   font-family: "SFMono-Regular", Consolas, monospace;
@@ -2977,7 +2987,7 @@ select:focus-visible {
   margin-top: 24px;
   padding: 14px;
   border: 1px solid #d8d4c7;
-  border-radius: 11px;
+  border-radius: var(--radius-card);
   background:
     radial-gradient(circle at 100% 0, rgba(216, 255, 99, 0.2), transparent 10rem),
     #fbfaf6;
@@ -2995,7 +3005,7 @@ select:focus-visible {
   place-items: center;
   width: 35px;
   height: 35px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: var(--lime);
   background: var(--action-bg);
 }
@@ -3040,7 +3050,7 @@ select:focus-visible {
   margin-bottom: 10px;
   padding: 9px 10px;
   border: 1px solid #d3c49f;
-  border-radius: 7px;
+  border-radius: var(--radius-control);
   color: #6c5a2f;
   background: #fff7df;
   font-size: calc(8px * var(--text-scale));
@@ -3052,7 +3062,7 @@ select:focus-visible {
   gap: 5px;
   padding: 5px 7px;
   border: 1px solid #cfb66f;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   color: #503f1d;
   background: #fff;
   font-size: calc(7px * var(--text-scale));
@@ -3114,7 +3124,7 @@ select:focus-visible {
   gap: 6px;
   padding: 0 10px;
   border: 1px solid var(--ink);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   color: var(--lime);
   background: var(--action-bg);
   font-size: calc(8px * var(--text-scale));
@@ -3177,7 +3187,7 @@ select:focus-visible {
   overflow: auto;
   padding: 24px;
   border: 1px solid #cac5b6;
-  border-radius: 18px;
+  border-radius: var(--radius-panel);
   background:
     radial-gradient(circle at 100% 0, rgba(216, 255, 99, 0.25), transparent 17rem),
     #fbfaf6;
@@ -3203,7 +3213,7 @@ select:focus-visible {
   place-items: center;
   width: 45px;
   height: 45px;
-  border-radius: 12px;
+  border-radius: var(--radius-panel);
   color: var(--lime);
   background: var(--action-bg);
   box-shadow: 0 8px 20px rgba(27, 29, 24, 0.18);
@@ -3233,7 +3243,7 @@ select:focus-visible {
   width: 34px;
   height: 34px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: rgba(255, 255, 255, 0.78);
 }
 
@@ -3245,7 +3255,7 @@ select:focus-visible {
   margin: 22px 0 16px;
   padding: 13px 16px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-card);
   color: var(--muted);
   background: rgba(255, 255, 255, 0.65);
 }
@@ -3278,7 +3288,7 @@ select:focus-visible {
   margin-top: 12px;
   padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-card);
   background: rgba(255, 255, 255, 0.7);
 }
 
@@ -3322,7 +3332,7 @@ select:focus-visible {
 
 .update-storage-head > b {
   padding: 4px 7px;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   color: #526a1a;
   background: #eff6dd;
   font-size: calc(8px * var(--text-scale));
@@ -3340,7 +3350,7 @@ select:focus-visible {
   display: grid;
   gap: 3px;
   padding: 11px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: #f4f2eb;
 }
 
@@ -3371,7 +3381,7 @@ select:focus-visible {
   margin: 22px 0 0;
   padding: 13px 14px;
   border: 1px solid #e4b5aa;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: #8d342c;
   background: #fff1ed;
   font-size: calc(10px * var(--text-scale));
@@ -3401,7 +3411,7 @@ select:focus-visible {
   min-height: 38px;
   gap: 7px;
   padding: 0 15px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   font-size: calc(9px * var(--text-scale));
   font-weight: 700;
 }
@@ -3435,7 +3445,7 @@ select:focus-visible {
   gap: 8px;
   margin: 16px 20px 8px;
   padding: 10px 11px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: #6f7467;
   background: #eceae2;
   font-size: calc(8px * var(--text-scale));
@@ -3453,7 +3463,7 @@ select:focus-visible {
   align-items: stretch;
   margin-bottom: 8px;
   border: 1px solid #ddd9ce;
-  border-radius: 11px;
+  border-radius: var(--radius-card);
   background: #fdfcf8;
 }
 
@@ -3573,7 +3583,7 @@ select:focus-visible {
   max-width: min(460px, calc(100% - 36px));
   padding: 12px 14px;
   border: 1px solid #40443a;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: #eef0e7;
   background: #24271f;
   box-shadow: 0 14px 35px rgba(26, 27, 22, 0.25);
@@ -3624,7 +3634,6 @@ html[data-color-mode="dark"] body {
 }
 
 html[data-color-mode="dark"] .site-header,
-html[data-color-mode="dark"] .site-footer,
 html[data-color-mode="dark"] .settings-tabs,
 html[data-color-mode="dark"] .drawer-footer {
   border-color: var(--line);
@@ -3660,7 +3669,6 @@ html[data-color-mode="dark"] :is(
 }
 
 html[data-color-mode="dark"] :is(
-  .task-tabs button.is-active,
   .theme-preset.is-selected,
   .appearance-segmented button.is-selected,
   .privacy-banner,
@@ -3725,6 +3733,93 @@ html[data-color-mode="dark"] .icon-button {
   background: var(--surface-strong);
 }
 
+html[data-border-preset="integrated"] .composer-layout,
+html[data-border-preset="integrated"] .result-layout {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+html[data-border-preset="integrated"] :is(
+  .composer-card,
+  .inspector-card,
+  .prompt-panel,
+  .result-score-card,
+  .result-side-card
+) {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-border-preset="integrated"] .composer-card,
+html[data-border-preset="integrated"] .result-score-card,
+html[data-border-preset="integrated"] .result-side-card {
+  background: transparent;
+}
+
+html[data-border-preset="integrated"] .inspector-card {
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--surface-strong) 58%, transparent);
+  box-shadow: none;
+}
+
+html[data-border-preset="integrated"] .result-inspector {
+  gap: 0;
+  border-left: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-strong) 72%, transparent);
+}
+
+html[data-border-preset="integrated"] .result-side-card {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+
+html[data-border-preset="integrated"] .appearance-segmented,
+html[data-border-preset="integrated"] :is(.creation-mode-grid, .artifact-option-grid) {
+  gap: 1px;
+  padding: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--line);
+}
+
+html[data-border-preset="integrated"] .appearance-segmented button,
+html[data-border-preset="integrated"] :is(.creation-mode-grid, .artifact-option-grid) button {
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-strong);
+}
+
+html[data-border-preset="integrated"] .appearance-segmented button.is-selected,
+html[data-border-preset="integrated"] :is(.creation-mode-grid, .artifact-option-grid) button.is-selected {
+  box-shadow: inset 0 0 0 2px var(--lime-deep);
+}
+
+html[data-border-preset="integrated"] :is(
+  .range-setting,
+  .wallpaper-settings-card,
+  .data-summary-card,
+  .data-toggle-row,
+  .update-settings-card,
+  .function-drawer-note
+) {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.border-preset-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 @media (max-width: 1100px) {
   .intro-heading {
     grid-template-columns: 1fr;
@@ -3765,7 +3860,6 @@ html[data-color-mode="dark"] .icon-button {
   }
 
   .intro-main,
-  .site-footer,
   .result-main {
     width: min(100% - 32px, 720px);
   }
@@ -3803,9 +3897,6 @@ html[data-color-mode="dark"] .icon-button {
     max-height: none;
   }
 
-  .site-footer {
-    flex-wrap: wrap;
-  }
 }
 
 @media (max-width: 640px) {
@@ -3853,7 +3944,7 @@ html[data-color-mode="dark"] .icon-button {
     width: 100%;
     max-height: calc(100vh - 20px);
     padding: 18px;
-    border-radius: 16px;
+    border-radius: var(--radius-panel);
   }
 
   .update-dialog-head h2 {
@@ -3887,7 +3978,6 @@ html[data-color-mode="dark"] .icon-button {
   }
 
   .intro-main,
-  .site-footer,
   .result-main {
     width: calc(100% - 22px);
   }
@@ -3928,16 +4018,6 @@ html[data-color-mode="dark"] .icon-button {
 
   .character-count {
     padding-top: 17px;
-  }
-
-  .task-tabs {
-    display: flex;
-    width: 100%;
-    overflow-x: auto;
-  }
-
-  .task-tabs button {
-    flex: 0 0 auto;
   }
 
   .idea-field textarea {
@@ -4130,6 +4210,14 @@ html[data-color-mode="dark"] .icon-button {
     bottom: 12px;
     left: 12px;
     max-width: none;
+  }
+}
+
+@media (max-width: 880px) {
+  html[data-border-preset="integrated"] .inspector-card,
+  html[data-border-preset="integrated"] .result-inspector {
+    border-left: 0;
+    border-top: 1px solid var(--line);
   }
 }
 

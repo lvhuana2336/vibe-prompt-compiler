@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  Braces,
   Bot,
   Check,
   CheckCircle2,
@@ -27,6 +28,8 @@ import {
   Menu,
   Moon,
   Palette,
+  Pin,
+  PinOff,
   Plus,
   RefreshCw,
   RotateCw,
@@ -99,6 +102,7 @@ const DEFAULT_APPEARANCE = {
   fontScale: "standard",
   fieldOpacity: 88,
   theme: "meadow",
+  borderPreset: "integrated",
   mode: "system",
   wallpaperEnabled: false,
   wallpaperFit: "cover",
@@ -160,6 +164,19 @@ const THEME_OPTIONS = [
   },
 ];
 
+const BORDER_PRESET_OPTIONS = [
+  {
+    id: "integrated",
+    label: "整合分区",
+    description: "共享外框与分隔线，减少重复卡片边界。",
+  },
+  {
+    id: "cards",
+    label: "独立卡片",
+    description: "保留当前圆角卡片效果，每个区域独立成框。",
+  },
+];
+
 function publicAssetUrl(relativePath) {
   const base = import.meta.env.BASE_URL || "/";
   return `${base.endsWith("/") ? base : `${base}/`}${relativePath.replace(/^\/+/, "")}`;
@@ -213,13 +230,17 @@ function readStorage(key, fallback) {
 function normalizeAppearance(value = {}) {
   const wallpaperDim = Number(value.wallpaperDim);
   const requestedTheme = LEGACY_THEME_MAP[value.theme] || value.theme;
+  const borderPreset = BORDER_PRESET_OPTIONS.some((option) => option.id === value.borderPreset)
+    ? value.borderPreset
+    : DEFAULT_APPEARANCE.borderPreset;
   return {
     ...DEFAULT_APPEARANCE,
     ...value,
     theme: THEME_OPTIONS.some((theme) => theme.id === requestedTheme)
       ? requestedTheme
       : DEFAULT_APPEARANCE.theme,
-    fieldOpacity: Math.max(35, Math.min(100, Number(value.fieldOpacity) || 88)),
+    borderPreset,
+    fieldOpacity: Math.max(15, Math.min(100, Number(value.fieldOpacity) || 88)),
     wallpaperDim: Math.max(
       0,
       Math.min(75, Number.isFinite(wallpaperDim) ? wallpaperDim : DEFAULT_APPEARANCE.wallpaperDim),
@@ -650,46 +671,48 @@ function Composer({
         <div className="character-count">{idea.trim().length} 字</div>
       </div>
 
-      <button type="button" className="function-trigger" onClick={onOpenFunctionDrawer}>
-        <span className="function-trigger-icon"><SlidersHorizontal size={18} /></span>
-        <span className="function-trigger-copy">
-          <small>当前功能</small>
-          <strong>
-            {mode.name}
-            {creationMode === "code" ? ` · ${sceneName || "自动识别"}` : ` · ${artifact.name}`}
-          </strong>
-        </span>
-        <span className="function-trigger-meta">
-          {creationMode === "code" ? targetName : `${sceneName || "自动判断"} · ${targetName}`}
-        </span>
-        <ChevronDown size={16} />
-      </button>
+      <div className="intent-editor">
+        <button type="button" className="function-trigger" onClick={onOpenFunctionDrawer}>
+          <span className="function-trigger-icon"><SlidersHorizontal size={18} /></span>
+          <span className="function-trigger-copy">
+            <small>当前功能</small>
+            <strong>
+              {mode.name}
+              {creationMode === "code" ? ` · ${sceneName || "自动识别"}` : ` · ${artifact.name}`}
+            </strong>
+          </span>
+          <span className="function-trigger-meta">
+            {creationMode === "code" ? targetName : `${sceneName || "自动判断"} · ${targetName}`}
+          </span>
+          <ChevronDown size={16} />
+        </button>
 
-      <div className="idea-field">
-        <textarea
-          ref={textareaRef}
-          value={idea}
-          onChange={(event) => setIdea(event.target.value)}
-          placeholder={
-            creationMode === "code"
-              ? "例如：我想做一个记录每天喝水的小程序，界面清爽一点，喝完可以打卡，最好每天能提醒我……"
-              : `例如：${examples[0] || "描述你希望生成的内容、受众和已知资料……"}`
-          }
-          rows={7}
-          maxLength={3000}
-          onKeyDown={(event) => {
-            if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-              onCompile();
+        <div className="idea-field">
+          <textarea
+            ref={textareaRef}
+            value={idea}
+            onChange={(event) => setIdea(event.target.value)}
+            placeholder={
+              creationMode === "code"
+                ? "例如：我想做一个记录每天喝水的小程序，界面清爽一点，喝完可以打卡，最好每天能提醒我……"
+                : `例如：${examples[0] || "描述你希望生成的内容、受众和已知资料……"}`
             }
-          }}
-        />
-        {!idea && (
-          <div className="idea-prompt-decoration" aria-hidden="true">
-            <span>想法</span>
-            <ArrowRight size={20} />
-            <span>可执行指令</span>
-          </div>
-        )}
+            rows={7}
+            maxLength={3000}
+            onKeyDown={(event) => {
+              if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+                onCompile();
+              }
+            }}
+          />
+          {!idea && (
+            <div className="idea-prompt-decoration" aria-hidden="true">
+              <span>想法</span>
+              <ArrowRight size={20} />
+              <span>可执行指令</span>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="example-row">
@@ -1112,6 +1135,29 @@ function AppearanceSettingsPanel({
       <section className="settings-section">
         <div className="settings-label">
           <span className="settings-label-copy">
+            边框布局
+            <HelpTip>整合分区会合并外框并使用分隔线；独立卡片保留每个区域的完整边界。</HelpTip>
+          </span>
+        </div>
+        <div className="appearance-segmented border-preset-options">
+          {BORDER_PRESET_OPTIONS.map((option) => (
+            <button
+              type="button"
+              className={appearance.borderPreset === option.id ? "is-selected" : ""}
+              key={option.id}
+              onClick={() => onChange("borderPreset", option.id)}
+              aria-pressed={appearance.borderPreset === option.id}
+              title={option.description}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="settings-section">
+        <div className="settings-label">
+          <span className="settings-label-copy">
             预设主题
             <HelpTip>主题会同步调整配色、背景纹理与文字对比度。</HelpTip>
           </span>
@@ -1177,7 +1223,7 @@ function AppearanceSettingsPanel({
           <b>{appearance.fieldOpacity}%</b>
           <input
             type="range"
-            min="35"
+            min="15"
             max="100"
             step="1"
             value={appearance.fieldOpacity}
@@ -1443,7 +1489,19 @@ function SettingsDrawer({
               <span>选择模型接口</span>
               <small>{PROVIDER_PRESETS.length} 个预设</small>
             </div>
-            <div className="provider-grid">
+            <div
+              className="provider-grid"
+              onPointerMove={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                event.currentTarget.style.setProperty("--provider-grid-x", `${event.clientX - rect.left}px`);
+                event.currentTarget.style.setProperty("--provider-grid-y", `${event.clientY - rect.top}px`);
+              }}
+              onPointerLeave={(event) => {
+                event.currentTarget.style.removeProperty("--provider-grid-x");
+                event.currentTarget.style.removeProperty("--provider-grid-y");
+              }}
+            >
+              <span className="provider-grid-lines" aria-hidden="true" />
               {PROVIDER_PRESETS.map((item) => (
                 <button
                   type="button"
@@ -1454,7 +1512,13 @@ function SettingsDrawer({
                   onClick={() => setProviderId(item.id)}
                 >
                   <span className="provider-card-top">
-                    <span className="provider-logo">{item.shortName.slice(0, 2).toUpperCase()}</span>
+                    <span className={`provider-logo provider-logo-${item.id}`}>
+                      {item.icon ? (
+                        <img src={publicAssetUrl(item.icon)} alt="" aria-hidden="true" />
+                      ) : (
+                        <Braces size={16} aria-hidden="true" />
+                      )}
+                    </span>
                     {providerId === item.id && <Check size={15} />}
                   </span>
                   <strong>{item.name}</strong>
@@ -1938,6 +2002,8 @@ export default function App() {
     () => localStorage.getItem(STORAGE_KEYS.autoCheckUpdates) !== "false",
   );
   const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
+  const [alwaysOnTop, setAlwaysOnTop] = useState(false);
+  const [alwaysOnTopBusy, setAlwaysOnTopBusy] = useState(false);
   const [providerId, setProviderIdState] = useState(
     () => localStorage.getItem(STORAGE_KEYS.providerId) || "local",
   );
@@ -1958,6 +2024,7 @@ export default function App() {
   const [systemDark, setSystemDark] = useState(
     () => window.matchMedia?.("(prefers-color-scheme: dark)").matches || false,
   );
+  const desktopBridgeAvailable = Boolean(window.yangouDesktop);
 
   const provider = useMemo(
     () => ({
@@ -2128,6 +2195,7 @@ export default function App() {
     const fontScale =
       FONT_SCALE_OPTIONS.find((option) => option.id === appearance.fontScale)?.value || 1;
     root.dataset.mode = appearance.mode;
+    root.dataset.borderPreset = appearance.borderPreset;
     root.dataset.colorMode =
       appearance.mode === "system" ? (systemDark ? "dark" : "light") : appearance.mode;
     root.dataset.theme = appearance.theme;
@@ -2165,6 +2233,14 @@ export default function App() {
       .then((info) => {
         if (!active) return;
         setAppInfo(info);
+        if (typeof bridge.getAlwaysOnTop === "function") {
+          bridge
+            .getAlwaysOnTop()
+            .then((enabled) => {
+              if (active) setAlwaysOnTop(Boolean(enabled));
+            })
+            .catch(() => {});
+        }
         if (autoCheckUpdates) {
           timer = window.setTimeout(() => {
             if (active) checkForUpdates(false);
@@ -2228,6 +2304,24 @@ export default function App() {
       },
     }));
     setTestResult(null);
+  }
+
+  async function toggleAlwaysOnTop() {
+    const bridge = window.yangouDesktop;
+    if (!bridge?.setAlwaysOnTop) return;
+
+    setAlwaysOnTopBusy(true);
+    try {
+      const enabled = await bridge.setAlwaysOnTop(!alwaysOnTop);
+      setAlwaysOnTop(Boolean(enabled));
+    } catch (error) {
+      setToast({
+        type: "error",
+        message: error.message || "窗口置顶状态切换失败。",
+      });
+    } finally {
+      setAlwaysOnTopBusy(false);
+    }
   }
 
   async function checkForUpdates(manual = false) {
@@ -2647,6 +2741,20 @@ export default function App() {
         </button>
 
         <div className="header-actions">
+          {desktopBridgeAvailable && (
+            <button
+              type="button"
+              className={`header-icon-button always-on-top-button ${alwaysOnTop ? "is-active" : ""}`}
+              onClick={toggleAlwaysOnTop}
+              disabled={alwaysOnTopBusy}
+              aria-pressed={alwaysOnTop}
+              aria-label={alwaysOnTop ? "取消窗口置顶" : "窗口始终置顶"}
+              title={alwaysOnTop ? "取消窗口置顶" : "窗口始终置顶"}
+            >
+              {alwaysOnTop ? <PinOff size={17} /> : <Pin size={17} />}
+              <span>{alwaysOnTop ? "已置顶" : "置顶"}</span>
+            </button>
+          )}
           <button type="button" className="header-icon-button" onClick={() => setHistoryOpen(true)}>
             <History size={17} />
             <span>历史</span>
@@ -2701,12 +2809,6 @@ export default function App() {
           isCompiling={isCompiling}
         />
       )}
-
-      <footer className="site-footer">
-        <span>言构 / YANGOU</span>
-        <span>把意图说清楚，比把代码写快更重要。</span>
-        <span>LOCAL-FIRST · MODEL-AGNOSTIC</span>
-      </footer>
 
       <SettingsDrawer
         open={settingsOpen}

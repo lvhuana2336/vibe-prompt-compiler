@@ -23,6 +23,66 @@ await page.goto(baseUrl, { waitUntil: "networkidle" });
 await page.screenshot({ path: path.join(screenshotDir, "01-intro.png"), fullPage: true });
 
 const heading = await page.locator("h1").first().innerText();
+const siteFooterCount = await page.locator(".site-footer").count();
+const alwaysOnTopButtonOnWeb = await page.locator(".always-on-top-button").count();
+const compactRadiusAudit = await page.evaluate(() => {
+  const selectors = [
+    ".composer-card",
+    ".function-trigger",
+    ".idea-field",
+    ".compile-button",
+    ".inspector-card",
+    ".header-icon-button",
+  ];
+  return selectors.map((selector) => {
+    const element = document.querySelector(selector);
+    return {
+      selector,
+      radius: element ? Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) : null,
+    };
+  });
+});
+const intentEditorAudit = await page.evaluate(() => {
+  const trigger = document.querySelector(".function-trigger");
+  const field = document.querySelector(".idea-field");
+  if (!trigger || !field) return null;
+  const triggerStyle = getComputedStyle(trigger);
+  const fieldStyle = getComputedStyle(field);
+  return {
+    triggerLeft: trigger.getBoundingClientRect().left,
+    triggerWidth: trigger.getBoundingClientRect().width,
+    fieldLeft: field.getBoundingClientRect().left,
+    fieldWidth: field.getBoundingClientRect().width,
+    triggerBottomLeftRadius: triggerStyle.borderBottomLeftRadius,
+    triggerMarginBottom: triggerStyle.marginBottom,
+    fieldTopLeftRadius: fieldStyle.borderTopLeftRadius,
+  };
+});
+const compactRadiusValid = compactRadiusAudit.every(
+  (item) => item.radius !== null && item.radius <= 10,
+);
+const intentEditorIntegrated =
+  intentEditorAudit !== null &&
+  Math.abs(intentEditorAudit.triggerLeft - intentEditorAudit.fieldLeft) < 0.5 &&
+  intentEditorAudit.triggerWidth < intentEditorAudit.fieldWidth * 0.65 &&
+  intentEditorAudit.triggerBottomLeftRadius === "0px" &&
+  intentEditorAudit.triggerMarginBottom === "-1px" &&
+  intentEditorAudit.fieldTopLeftRadius === "0px";
+if (
+  siteFooterCount !== 0 ||
+  alwaysOnTopButtonOnWeb !== 0 ||
+  !compactRadiusValid ||
+  !intentEditorIntegrated
+) {
+  throw new Error(
+    `Chrome cleanup failed: ${JSON.stringify({
+      siteFooterCount,
+      alwaysOnTopButtonOnWeb,
+      compactRadiusAudit,
+      intentEditorAudit,
+    })}`,
+  );
+}
 const manifestHref = await page.locator('link[rel="manifest"]').getAttribute("href");
 const serviceWorkerState = await page.evaluate(async () => {
   if (!("serviceWorker" in navigator)) return "unsupported";
@@ -100,11 +160,102 @@ const stagedContainsVerification = (await page.locator(".prompt-document pre").i
 await page.locator(".header-icon-button").last().click();
 await page.locator(".settings-drawer").waitFor();
 const providerCount = await page.locator(".provider-card").count();
+const providerLogoCount = await page.locator(".provider-logo img").count();
+await page.waitForFunction(() =>
+  [...document.querySelectorAll(".provider-logo img")].every(
+    (image) => image.complete && image.naturalWidth > 0,
+  ),
+);
+const providerIconsLoaded = await page.evaluate(() =>
+  [...document.querySelectorAll(".provider-logo img")].every(
+    (image) => image.complete && image.naturalWidth > 0,
+  ),
+);
+const providerGrid = page.locator(".provider-grid");
+const providerGridLines = page.locator(".provider-grid-lines");
+const providerGridRestOpacity = await providerGridLines.evaluate(
+  (element) => getComputedStyle(element).opacity,
+);
 await page.waitForTimeout(350);
 await page.screenshot({ path: path.join(screenshotDir, "04-settings.png"), fullPage: true });
+await providerGrid.hover({ position: { x: 110, y: 86 } });
+await page.waitForFunction(
+  () => Number.parseFloat(getComputedStyle(document.querySelector(".provider-grid-lines")).opacity) > 0.9,
+);
+await page.waitForTimeout(200);
+const providerGridHoverOpacity = await providerGridLines.evaluate(
+  (element) => getComputedStyle(element).opacity,
+);
+const providerGridGradient = await providerGridLines.evaluate(
+  (element) => getComputedStyle(element).backgroundImage,
+);
+const providerGridOrigin = await providerGrid.evaluate((element) => ({
+  x: element.style.getPropertyValue("--provider-grid-x"),
+  y: element.style.getPropertyValue("--provider-grid-y"),
+}));
+const providerGridLinesHidden =
+  providerGridRestOpacity === "0" &&
+  Number.parseFloat(providerGridHoverOpacity) > 0.9 &&
+  providerGridGradient.includes("radial-gradient") &&
+  providerGridOrigin.x !== "" &&
+  providerGridOrigin.y !== "";
+if (providerLogoCount !== 12 || !providerIconsLoaded || !providerGridLinesHidden) {
+  throw new Error(
+    `Provider visual validation failed: ${JSON.stringify({
+      providerLogoCount,
+      providerIconsLoaded,
+      providerGridRestOpacity,
+      providerGridHoverOpacity,
+      providerGridGradient,
+      providerGridOrigin,
+    })}`,
+  );
+}
+await page.screenshot({
+  path: path.join(screenshotDir, "04a-provider-grid-hover.png"),
+  fullPage: true,
+});
 
 await page.getByRole("tab", { name: "个性化" }).click();
 const settingsTabCount = await page.locator(".settings-tabs [role=tab]").count();
+const borderPresetCount = await page.locator(".border-preset-options button").count();
+const defaultBorderPreset = await page.evaluate(
+  () => document.documentElement.dataset.borderPreset,
+);
+const cardsBorderPresetButton = page.getByRole("button", { name: "独立卡片", exact: true });
+await cardsBorderPresetButton.click();
+await page.waitForFunction(
+  () => document.documentElement.dataset.borderPreset === "cards",
+);
+await page.waitForTimeout(220);
+const cardsBorderPresetApplied =
+  (await cardsBorderPresetButton.getAttribute("aria-pressed")) === "true";
+await page.screenshot({
+  path: path.join(screenshotDir, "04b-border-cards.png"),
+  fullPage: true,
+});
+const integratedBorderPresetButton = page.getByRole("button", { name: "整合分区", exact: true });
+await integratedBorderPresetButton.click();
+await page.waitForFunction(
+  () => document.documentElement.dataset.borderPreset === "integrated",
+);
+const integratedBorderPresetApplied =
+  (await integratedBorderPresetButton.getAttribute("aria-pressed")) === "true";
+if (
+  borderPresetCount !== 2 ||
+  defaultBorderPreset !== "integrated" ||
+  !cardsBorderPresetApplied ||
+  !integratedBorderPresetApplied
+) {
+  throw new Error(
+    `Border preset validation failed: ${JSON.stringify({
+      borderPresetCount,
+      defaultBorderPreset,
+      cardsBorderPresetApplied,
+      integratedBorderPresetApplied,
+    })}`,
+  );
+}
 const standardHeadingSize = await page
   .locator(".drawer-head h2")
   .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
@@ -124,6 +275,10 @@ await page.waitForFunction(() => {
   return style.visibility === "visible" && Number.parseFloat(style.opacity) > 0.9;
 });
 const tooltipFocusVisible = true;
+const fieldOpacityMin = await page.locator(".range-setting input").getAttribute("min");
+if (fieldOpacityMin !== "15") {
+  throw new Error(`Expected field opacity minimum 15, received ${fieldOpacityMin}`);
+}
 
 const themeIds = ["meadow", "blueprint", "terminal", "industrial", "titanium"];
 const themeChecks = [];
@@ -261,8 +416,14 @@ await page.screenshot({ path: path.join(screenshotDir, "05-mobile-result.png"), 
 
 const updatePage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 await updatePage.addInitScript(() => {
+  let alwaysOnTop = false;
   window.yangouDesktop = {
     getAppInfo: async () => ({ version: "0.3.1", platform: "win32", packaged: true }),
+    getAlwaysOnTop: async () => alwaysOnTop,
+    setAlwaysOnTop: async (enabled) => {
+      alwaysOnTop = enabled === true;
+      return alwaysOnTop;
+    },
     checkForUpdates: async () => ({
       status: "available",
       currentVersion: "0.3.1",
@@ -301,6 +462,23 @@ const normalizedUpdateVersions =
 await updatePage.waitForTimeout(350);
 await updatePage.screenshot({ path: path.join(screenshotDir, "06-update-dialog.png"), fullPage: true });
 await updatePage.locator(".update-later-button").click();
+const alwaysOnTopButton = updatePage.locator(".always-on-top-button");
+await alwaysOnTopButton.waitFor();
+const alwaysOnTopVisible = await alwaysOnTopButton.isVisible();
+await alwaysOnTopButton.click();
+await updatePage.waitForFunction(
+  () => document.querySelector(".always-on-top-button")?.getAttribute("aria-pressed") === "true",
+);
+const alwaysOnTopEnabled = await alwaysOnTopButton.getAttribute("aria-pressed") === "true";
+await updatePage.screenshot({
+  path: path.join(screenshotDir, "06b-always-on-top.png"),
+  fullPage: true,
+});
+await alwaysOnTopButton.click();
+await updatePage.waitForFunction(
+  () => document.querySelector(".always-on-top-button")?.getAttribute("aria-pressed") === "false",
+);
+const alwaysOnTopDisabled = await alwaysOnTopButton.getAttribute("aria-pressed") === "false";
 await updatePage.locator(".header-icon-button").last().click();
 await updatePage.getByRole("tab", { name: "更新" }).click();
 const automaticUpdateToggle = updatePage.getByRole("checkbox", {
@@ -359,6 +537,12 @@ console.log(
   JSON.stringify(
     {
       heading,
+      siteFooterCount,
+      alwaysOnTopButtonOnWeb,
+      compactRadiusValid,
+      compactRadiusAudit,
+      intentEditorIntegrated,
+      intentEditorAudit,
       manifestHref,
       serviceWorkerState,
       creationModeCount,
@@ -376,11 +560,22 @@ console.log(
       rippleCount,
       stagedContainsVerification,
       providerCount,
+      providerLogoCount,
+      providerIconsLoaded,
+      providerGridRestOpacity,
+      providerGridHoverOpacity,
+      providerGridGradient,
+      providerGridOrigin,
       settingsTabCount,
+      borderPresetCount,
+      defaultBorderPreset,
+      cardsBorderPresetApplied,
+      integratedBorderPresetApplied,
       standardHeadingSize,
       largeHeadingSize,
       darkModeApplied,
       tooltipFocusVisible,
+      fieldOpacityMin,
       themeCoverageValid,
       themeChecks,
       fieldOpacityApplied,
@@ -394,6 +589,9 @@ console.log(
       importCompleted,
       updateSettingsVisible,
       autoUpdateDialogVisible,
+      alwaysOnTopVisible,
+      alwaysOnTopEnabled,
+      alwaysOnTopDisabled,
       updateNotesVisible,
       updateStorageVisible,
       normalizedUpdateVersions,

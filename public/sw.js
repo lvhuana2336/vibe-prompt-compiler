@@ -1,4 +1,4 @@
-const CACHE_NAME = "yangou-v0.3.2";
+const CACHE_NAME = "yangou-v0.3.2-preview-1";
 const APP_SHELL = [
   "",
   "index.html",
@@ -10,6 +10,17 @@ const APP_SHELL = [
   "theme-wallpapers/terminal.webp",
   "theme-wallpapers/industrial.webp",
   "theme-wallpapers/titanium.webp",
+  "provider-icons/openai.svg",
+  "provider-icons/newapi.svg",
+  "provider-icons/anthropic.svg",
+  "provider-icons/gemini.svg",
+  "provider-icons/deepseek.svg",
+  "provider-icons/kimi.svg",
+  "provider-icons/qwen.svg",
+  "provider-icons/zhipu.svg",
+  "provider-icons/siliconcloud.svg",
+  "provider-icons/ollama.svg",
+  "provider-icons/lmstudio.svg",
 ];
 
 self.addEventListener("install", (event) => {

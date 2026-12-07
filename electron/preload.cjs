@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld("yangouDesktop", {
   loadWallpaper: () => ipcRenderer.invoke("wallpaper:load"),
   selectWallpaper: () => ipcRenderer.invoke("wallpaper:select"),
   clearWallpaper: () => ipcRenderer.invoke("wallpaper:clear"),
+  getAlwaysOnTop: () => ipcRenderer.invoke("window:get-always-on-top"),
+  setAlwaysOnTop: (enabled) => ipcRenderer.invoke("window:set-always-on-top", enabled),
   checkForUpdates: (manual = false) => ipcRenderer.invoke("update:check", { manual }),
   openRelease: (releaseUrl) => ipcRenderer.invoke("update:open-release", releaseUrl),
 });
