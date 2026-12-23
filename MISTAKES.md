@@ -41,6 +41,7 @@
 | M-20261207-003 | 仅缩小圆角，未按要求整合分区和减少边界 | 已修复 | — |
 | M-20261207-004 | Electron 截图脚本忽略已打开的设置抽屉 | 已修复 | — |
 | M-20261207-005 | pnpm 11 忽略了 package.json 中的 overrides | 已修复 | — |
+| M-20261207-006 | GitHub API 临时脚本把多行提交消息发送为数组 | 已修复 | — |
 
 ## 错误详情
 
@@ -410,6 +411,18 @@
 - 证据：本会话 `pnpm install` 输出及 `package.json` 中的 `pnpm.overrides`。
 - 根因：沿用旧版 pnpm 配置位置，没有按当前 pnpm 11 的配置模型写入 `pnpm-workspace.yaml`。
 - 正确做法：将安全覆盖写入 `pnpm-workspace.yaml` 的 `overrides` 字段，执行 `pnpm install` 后再用 `pnpm why` 和审计确认版本实际生效。
+- 关联规则：无
+- 复发次数：1
+
+### M-20261207-006：GitHub API 临时脚本把多行提交消息发送为数组
+
+- 日期：2026-12-07
+- 状态：已修复
+- 场景：Git 传输通道不可达时，通过 GitHub Git Data API 推送已完成的本地提交。
+- 错误表现：创建提交请求返回 HTTP 422，提示 `message` 字段收到字符串与空字符串组成的数组。
+- 证据：本会话 GitHub API 响应 `For 'properties/message', ["fix: ...", ""] is not a string`；树 SHA 已先验证一致，远端 `main` 尚未移动。
+- 根因：PowerShell 外部命令结果按行返回数组，脚本直接调用 `.TrimEnd()` 后仍把数组传给 API。
+- 正确做法：显式用换行连接 Git 输出后再 `TrimEnd()`；API 写操作前继续使用“树 SHA + 提交对象 SHA”双重校验，未通过时不得移动引用。
 - 关联规则：无
 - 复发次数：1
 
