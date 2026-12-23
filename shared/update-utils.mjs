@@ -1,5 +1,5 @@
 export const RELEASE_REPOSITORY = "lvhuana2336/vibe-prompt-compiler";
-export const RELEASE_API_URL = `https://api.github.com/repos/${RELEASE_REPOSITORY}/releases/latest`;
+export const RELEASE_API_URL = `https://api.github.com/repos/${RELEASE_REPOSITORY}/releases?per_page=100`;
 export const RELEASE_URL_PREFIX = `https://github.com/${RELEASE_REPOSITORY}/releases/`;
 export const RELEASE_DOWNLOAD_URL_PREFIX = `https://github.com/${RELEASE_REPOSITORY}/releases/download/`;
 export const RELEASE_METADATA_ASSET_NAME = "release-metadata.json";
@@ -22,6 +22,23 @@ export function compareVersions(current, candidate) {
   }
 
   return 0;
+}
+
+export function selectLatestRelease(releases) {
+  if (!Array.isArray(releases)) return null;
+
+  let latest = null;
+  let latestVersion = "";
+  for (const release of releases) {
+    if (!release || release.draft || release.prerelease) continue;
+    const candidateVersion = normalizeVersion(release.tag_name || release.name || "");
+    if (!/^\d+(?:\.\d+)+$/.test(candidateVersion)) continue;
+    if (!latest || compareVersions(latestVersion, candidateVersion) > 0) {
+      latest = release;
+      latestVersion = candidateVersion;
+    }
+  }
+  return latest;
 }
 
 export function sanitizeReleaseNotes(value, maxLength = 1200) {

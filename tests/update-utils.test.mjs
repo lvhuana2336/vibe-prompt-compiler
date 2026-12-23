@@ -7,6 +7,7 @@ import {
   normalizeVersion,
   parseReleaseMetadata,
   sanitizeReleaseNotes,
+  selectLatestRelease,
 } from "../shared/update-utils.mjs";
 
 test("更新版本比较支持 v 前缀和多段版本", () => {
@@ -16,6 +17,17 @@ test("更新版本比较支持 v 前缀和多段版本", () => {
   assert.equal(compareVersions("2.1.0", "2.0.9"), -1);
   assert.equal(normalizeVersion("v0.2.0-beta.1"), "0.2.0");
   assert.equal(normalizeVersion("vv0.3.0"), "0.3.0");
+});
+
+test("Release 列表选择最高稳定版本并忽略预发布", () => {
+  const latest = selectLatestRelease([
+    { tag_name: "v0.3.1" },
+    { tag_name: "v0.4.0-beta.1", prerelease: true },
+    { tag_name: "v0.3.4" },
+    { tag_name: "v0.3.3", draft: true },
+  ]);
+  assert.equal(latest.tag_name, "v0.3.4");
+  assert.equal(selectLatestRelease([]), null);
 });
 
 test("Release 说明会压缩空白并限制长度", () => {

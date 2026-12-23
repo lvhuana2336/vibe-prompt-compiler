@@ -1,4 +1,4 @@
-const CACHE_NAME = "yangou-v0.3.2-preview-1";
+const CACHE_NAME = "yangou-v0.3.3";
 const APP_SHELL = [
   "",
   "index.html",

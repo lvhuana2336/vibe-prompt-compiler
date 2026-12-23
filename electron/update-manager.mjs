@@ -11,6 +11,7 @@ import {
   normalizeVersion,
   parseReleaseMetadata,
   sanitizeReleaseNotes,
+  selectLatestRelease,
 } from "../shared/update-utils.mjs";
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
@@ -103,6 +104,7 @@ export function createUpdateManager({
       const cached = await readCache();
       if (
         cached?.cacheSchemaVersion === CACHE_SCHEMA_VERSION &&
+        cached.status === "available" &&
         normalizeVersion(cached.currentVersion) === currentVersion &&
         now() - Number(cached.cachedAt || 0) < CACHE_TTL_MS
       ) {
@@ -123,12 +125,19 @@ export function createUpdateManager({
         throw new Error(`更新服务返回 ${response.status}`);
       }
 
-      const release = await response.json();
+      const releases = await response.json();
+      const release = selectLatestRelease(releases);
+      if (!release) {
+        throw new Error("未找到可用的正式版本。");
+      }
       const latestVersion = normalizeVersion(release.tag_name || release.name || "");
       const hasUpdate = compareVersions(currentVersion, latestVersion) > 0;
       const installer = (release.assets || []).find(
         (asset) => /\.exe$/i.test(asset.name) && /setup/i.test(asset.name),
       );
+      if (!installer) {
+        throw new Error(`v${latestVersion} 缺少 Windows 安装包。`);
+      }
       const metadataAsset = (release.assets || []).find(
         (asset) => asset.name === RELEASE_METADATA_ASSET_NAME,
       );
@@ -154,7 +163,9 @@ export function createUpdateManager({
         storage,
         checkedAt: new Date(now()).toISOString(),
       };
-      await writeCache(result);
+      if (result.status === "available") {
+        await writeCache(result);
+      }
       return result;
     } catch (error) {
       return {

@@ -95,3 +95,24 @@ jobs:
           $files = @($assets) + @($metadata)
           $notes = (Resolve-Path -LiteralPath release/release-notes.md).Path
           gh release create $env:GITHUB_REF_NAME @files --title $env:GITHUB_REF_NAME --notes-file $notes
+          $release = gh release view $env:GITHUB_REF_NAME --json tagName,isDraft,isPrerelease,assets | ConvertFrom-Json
+          $assetNames = @($release.assets | ForEach-Object name)
+          $expectedInstaller = "YanGou-Setup-$version.exe"
+          if ($release.isDraft -or $release.isPrerelease) {
+            throw "Release $env:GITHUB_REF_NAME is not public"
+          }
+          if ($assetNames -notcontains $expectedInstaller -or $assetNames -notcontains "release-metadata.json") {
+            throw "Release assets are incomplete: $($assetNames -join ', ')"
+          }
+          $latestTag = ""
+          for ($attempt = 0; $attempt -lt 5; $attempt += 1) {
+            $latest = gh api repos/${{ github.repository }}/releases/latest | ConvertFrom-Json
+            $latestTag = $latest.tag_name
+            if ($latestTag -eq $env:GITHUB_REF_NAME) {
+              break
+            }
+            Start-Sleep -Seconds 3
+          }
+          if ($latestTag -ne $env:GITHUB_REF_NAME) {
+            throw "GitHub latest release is $latestTag, expected $env:GITHUB_REF_NAME"
+          }

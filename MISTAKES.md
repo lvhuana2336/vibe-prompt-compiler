@@ -40,6 +40,7 @@
 | M-20261207-002 | 圆角审计引用了已移除的 task-tabs 元素 | 已修复 | — |
 | M-20261207-003 | 仅缩小圆角，未按要求整合分区和减少边界 | 已修复 | — |
 | M-20261207-004 | Electron 截图脚本忽略已打开的设置抽屉 | 已修复 | — |
+| M-20261207-005 | pnpm 11 忽略了 package.json 中的 overrides | 已修复 | — |
 
 ## 错误详情
 
@@ -397,6 +398,18 @@
 - 证据：Playwright 日志显示 `<div class="drawer-head">` intercepts pointer events。
 - 根因：截图脚本没有先检查应用当前 UI 状态，直接假设主页无遮罩。
 - 正确做法：自动化脚本先判断目标抽屉是否已存在，已存在时直接切换内部 Tab；不存在时才点击入口。
+- 关联规则：无
+- 复发次数：1
+
+### M-20261207-005：pnpm 11 忽略了 package.json 中的 overrides
+
+- 日期：2026-12-07
+- 状态：已修复
+- 场景：为依赖告警添加 pnpm 安全版本覆盖。
+- 错误表现：`pnpm install` 警告 `The "pnpm" field in package.json is no longer read by pnpm`，`pnpm.overrides` 被忽略，锁文件未更新。
+- 证据：本会话 `pnpm install` 输出及 `package.json` 中的 `pnpm.overrides`。
+- 根因：沿用旧版 pnpm 配置位置，没有按当前 pnpm 11 的配置模型写入 `pnpm-workspace.yaml`。
+- 正确做法：将安全覆盖写入 `pnpm-workspace.yaml` 的 `overrides` 字段，执行 `pnpm install` 后再用 `pnpm why` 和审计确认版本实际生效。
 - 关联规则：无
 - 复发次数：1
 

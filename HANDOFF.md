@@ -1,12 +1,12 @@
 # 言构（YanGou / Vibe Prompt Compiler）项目交接文档
 
 > 快照时间：2026-12-01（Asia/Shanghai）
-> 当前源码版本：`v0.3.2`（本地工作区，待提交/发布）
+> 当前源码版本：`v0.3.3`（本地工作区，待提交/发布）
 > 当前分支：`main`
-> 基线提交：`b4b3bbf fix: release v0.3.1 update version detection and Chinese notes`
+> 基线提交：`f4b8f2a feat: add window pinning and integrated workspace styling`
 > 仓库：[lvhuana2336/vibe-prompt-compiler](https://github.com/lvhuana2336/vibe-prompt-compiler)
 
-> 说明：本文件依据当前仓库代码、Git 历史、GitHub Release、Actions 状态和已有对话整理。无法从代码确认的事项会标注“待确认”。v0.3.2 专业工具主题已在本地完成实现与验证，等待代码审阅、提交和发布。
+> 说明：本文件依据当前仓库代码、Git 历史、GitHub Release、Actions 状态和已有对话整理。无法从代码确认的事项会标注“待确认”。v0.3.3 已完成依赖安全升级、更新检查修复、窗口置顶与工作台视觉调整，等待提交和发布。
 
 ## 1. 项目一句话概述
 
@@ -1046,3 +1046,35 @@ electron/data-store.mjs、server/app.mjs、shared/update-utils.mjs 和 electron/
 - `pnpm test:visual`：五主题 × 日夜桌面视图、五主题移动端、Tooltip 聚焦、自定义壁纸与既有流程全部通过；桌面/移动端横向溢出为 0，控制台错误为空。
 - `pnpm android:sync`：成功。
 - 主题截图位于忽略目录 `artifacts/screenshots/`。
+
+## 22. v0.3.3 桌面功能、更新检查与依赖安全（2026-12-07）
+
+当前源码版本为 `0.3.3`，已完成本地实现与打包验证，尚未提交或发布。
+
+### 已实现
+
+- Windows 桌面版新增窗口始终置顶按钮，通过受限 preload IPC 读取和切换状态。
+- 删除全局底部页脚。
+- 个性化新增“整合分区 / 独立卡片”边框预设，默认整合分区。
+- 模型选择区默认隐藏内部井字线，悬停时按鼠标位置呈现径向渐变分隔线。
+- 13 个模型入口使用本地官方图标资源，最后一项自定义接口使用通用图标。
+- 功能选择改为贴着文本输入框左上角的文件夹式页签。
+- 文本框不透明度范围扩展为 15%–100%。
+- 更新检查改为读取正式 Release 列表、选择最高语义版本，并禁止缓存“已是最新”。
+- Release 工作流在发布后校验安装包、元数据和 GitHub 最新 Release。
+
+### 依赖安全
+
+- Capacitor Core、Android 与 CLI 整体升级到 `9.1.0`。
+- `pnpm-workspace.yaml` 精确覆盖 cross-spawn、tar、glob、minimatch、plist、semver 到安全版本。
+- `pnpm audit` 当前严重、高危、中危、低危均为 0。
+
+### 验证
+
+- `pnpm test`：36/36 通过。
+- `pnpm build`：成功。
+- `pnpm android:sync`：成功，Android `versionCode=8`、`versionName=0.3.3`。
+- `pnpm desktop:smoke`：桥接正常，版本 `0.3.3`，置顶状态 `false → true → false`。
+- `pnpm dist:win`：成功生成 `release/YanGou-Setup-0.3.3.exe`。
+- 打包后 `release/win-unpacked/言构.exe --smoke-test`：退出码 0。
+- 发布元数据：版本 `0.3.3`，安装体积 `411035949` 字节。
